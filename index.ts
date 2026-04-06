@@ -4,10 +4,7 @@ import Perplexity from "@perplexity-ai/perplexity_ai";
 import path from "node:path";
 import { openDb } from "@data/db.ts";
 import { PipelineCache } from "@lib/pipeline-cache.ts";
-import {
-  fetchAllSubtopics,
-  extractResources,
-} from "@lib/subtopic-scraper.ts";
+import { fetchAllSubtopics, extractResources } from "@lib/subtopic-scraper.ts";
 import { generateSearchQuery } from "@lib/llm-query-generator.ts";
 import {
   searchSubtopic,
@@ -69,7 +66,7 @@ try {
     }),
   );
 
-  process.exit(0); // test the LLM call to make the query before continuing.
+  // process.exit(0); // test the LLM call to make the query before continuing.
 
   // Step 4: Enrich with Perplexity (sequential, cache-aware)
   const enriched: EnrichedSubtopicNode[] = [];
