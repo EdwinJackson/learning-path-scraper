@@ -1,0 +1,122 @@
+<%
+/* ─────────────────────────────────────────────
+   Helpers
+   ───────────────────────────────────────────── */
+const fmt = (d) => {
+  if (d == null) return null;
+  const parsed = new Date(d);
+  return isNaN(parsed.getTime())
+    ? String(d)
+    : parsed.toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" });
+};
+
+const today = new Date().toISOString().split("T")[0];
+const [first, ...rest] = it.results;
+const plural = it.results.length !== 1 ? "s" : "";
+-%>
+---
+id: <%= it.nodeId %>
+title: "<%= it.title %>"
+tags:
+  - concept
+  - knowledge-base
+created: <%= today %>
+source-count: <%= it.results.length %>
+---
+
+# <%= it.title %>
+
+> [!abstract] About this note
+> Conceptual framework synthesised from **<%= it.results.length %> source<%= plural %>**.
+> Expand each section to deepen the framework.
+
+---
+
+## Definition & Scope
+
+> *What is this concept, and what does it include or exclude?*
+
+<% if (first) { %>
+<%= first.snippet %>
+
+> [!cite]- Primary source
+> [<%= first.title %>](<%= first.url %>)<% const d0 = fmt(first.date); if (d0) { %> · *<%= d0 %>*<% } %>
+<% } else { %>
+> *No sources available. Add a definition here.*
+<% } %>
+
+---
+
+## Key Perspectives
+
+> *How do different sources frame this concept?*
+
+<% if (rest.length > 0) { %>
+<% for (const r of rest) { -%>
+<% const dated = fmt(r.date); -%>
+### <%= r.title %>
+
+<%= r.snippet %>
+
+> [!cite]- Source<% if (dated) { %> · *<%= dated %>*<% } %>
+> [<%= r.title %>](<%= r.url %>)
+
+<% } -%>
+<% } else { %>
+> *Only one source found. Add further perspectives manually.*
+<% } %>
+
+---
+
+## Conceptual Map
+
+> *How does **<%= it.title %>** relate to adjacent concepts?*
+> Replace the placeholders with `[[wikilinks]]` to other notes.
+
+| Relation         | Concepts |
+| ---------------- | -------- |
+| Is a type of     |          |
+| Contrasts with   |          |
+| Depends on       |          |
+| Enables          |          |
+| Often confused with |       |
+
+```dataview
+LIST
+FROM [[<%= it.title %>]]
+SORT file.mtime DESC
+```
+
+---
+
+## Applications & Examples
+
+> *Real-world instances, case studies, or demonstrations.*
+
+-
+
+---
+
+## Assumptions & Limitations
+
+> *What does this concept take for granted? Where does it break down?*
+
+-
+
+---
+
+## Open Questions
+
+> *Gaps, tensions, or threads worth investigating further.*
+
+- [ ]
+
+---
+
+## References
+
+<% for (let i = 0; i < it.results.length; i++) { -%>
+<% const r = it.results[i]; -%>
+<% const pd = fmt(r.date); const lu = fmt(r.last_updated); -%>
+<%= i + 1 %>. [<%= r.title %>](<%= r.url %>)<% if (lu) { %> *(updated <%= lu %>)*<% } else if (pd) { %> *(<%= pd %>)*<% } %>
+<% } %>

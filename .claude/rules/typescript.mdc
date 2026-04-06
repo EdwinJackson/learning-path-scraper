@@ -1,0 +1,3 @@
+Always use ESM.
+All user defined types should exported from src/types/index.ts
+make use of tsconfig aliases wherever possible with importing files.

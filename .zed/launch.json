@@ -1,0 +1,11 @@
+[
+  {
+    "label": "Debug index.ts",
+    "adapter": "JavaScript",
+    "request": "launch",
+    "program": "${ZED_WORKTREE_ROOT}/index.ts",
+    "runtime": "bun",
+    "args": ["https://roadmap.sh/engineering-manager"],
+    "stopOnEntry": true
+  }
+]

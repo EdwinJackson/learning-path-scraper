@@ -1,0 +1,36 @@
+{
+  "_id": "68a7363a8ec3d8323af1eb8b",
+  "nodeId": "mzt7fvx6ab3tmG1R1NcLO",
+  "roadmapSlug": "software-design-architecture",
+  "createdAt": "2025-08-21T15:07:37.567Z",
+  "description": "# Tests Should Be Fast and Independent\n\nFast and independent tests are a cornerstone of reliable and maintainable software. They enable developers to run tests frequently, get quick feedback, and trust the results. When tests are slow or tightly coupled to each other or external systems, they become a bottleneck and reduce confidence in the codebase.\n\nWell-designed tests focus on validating behavior in isolation and execute quickly enough to be run as part of everyday development.\n\nSome of the key principles of fast and independent tests include:\n\n*   Speed: Tests should execute quickly so they can be run frequently during development.\n*   Independence: Each test should run in isolation and not depend on the outcome or state of other tests.\n*   Determinism: Tests should produce the same result every time they are run.\n*   Isolation: External dependencies (databases, APIs, file systems, time) should be mocked or stubbed.\n*   Single Responsibility: Each test should verify one behavior or scenario.\n*   Easy Setup and Teardown: Tests should have minimal and clear setup logic.\n*   Reliability: Tests should fail only when the code under test is broken, not due to environment issues.\n*   Automation Friendly: Tests should be easy to run in CI/CD pipelines without special configuration.\n*   Maintainability: Tests should be easy to read, understand, and update as the code evolves.\n*   Feedback-Oriented: Test failures should provide clear and actionable feedback.\n\nFast and independent tests improve developer productivity, encourage refactoring, and act as living documentation for the system’s behavior.",
+  "resources": [
+    {
+      "type": "article",
+      "title": "Unit Testing Best Practices",
+      "url": "https://martinfowler.com/articles/practical-test-pyramid.html",
+      "_id": "69b40efc33a0ad7a57a6ddff"
+    },
+    {
+      "type": "article",
+      "title": "Test Pyramid Explained",
+      "url": "https://martinfowler.com/bliki/TestPyramid.html",
+      "_id": "69b40efc33a0ad7a57a6de00"
+    },
+    {
+      "type": "article",
+      "title": "Writing Reliable Tests",
+      "url": "https://testing.googleblog.com/2014/05/testing-on-toilet-how-much.html",
+      "_id": "69b40efc33a0ad7a57a6de01"
+    },
+    {
+      "type": "feed",
+      "title": "Explore top posts about Testing",
+      "url": "https://app.daily.dev/tags/testing?ref=roadmapsh",
+      "_id": "69b40efc33a0ad7a57a6de02"
+    }
+  ],
+  "updatedAt": "2026-03-13T13:19:56.888Z",
+  "paidResources": [],
+  "contribution": "https://github.com/kamranahmedse/developer-roadmap/tree/master/src/data/roadmaps/software-design-architecture/content/tests-should-be-fast-and-independent@mzt7fvx6ab3tmG1R1NcLO.md"
+}

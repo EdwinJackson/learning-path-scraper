@@ -1,0 +1,3 @@
+create a search query that could be used to search the internet to find more sources on the topic outlined in the description field of
+@context/resource-allocation@4v5yLKYVcMh0s7SQuf__C.json. output as json object with a single field `searchTerm` e.g. `{ "searchTerm": "<your
+generated output here>" }`
