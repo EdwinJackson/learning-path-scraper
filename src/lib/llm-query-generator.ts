@@ -2,6 +2,7 @@ import type Anthropic from "@anthropic-ai/sdk";
 import type { SubtopicNodeWithData } from "@lib/subtopic-scraper.ts";
 import { createRateLimiter } from "@lib/rate-limiter.ts";
 import { ANTHROPIC_RATE_LIMIT } from "@constants.ts";
+import { logger } from "@lib/logger.ts";
 
 const anthropicLimiter = createRateLimiter(ANTHROPIC_RATE_LIMIT);
 
@@ -13,6 +14,7 @@ export async function generateSearchQuery(
   client: Anthropic,
   node: SubtopicNodeWithData,
 ): Promise<string> {
+  logger.debug("Generating search query via Claude", { nodeId: node.nodeId, title: node.title });
   const response = await anthropicLimiter(() =>
     client.messages.create({
       model: "claude-haiku-4-5-20251001",

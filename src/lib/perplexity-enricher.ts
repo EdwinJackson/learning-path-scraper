@@ -2,6 +2,7 @@ import type { Eta } from "eta";
 import type Perplexity from "@perplexity-ai/perplexity_ai";
 import { createRateLimiter } from "@lib/rate-limiter.ts";
 import { PERPLEXITY_RATE_LIMIT } from "@constants.ts";
+import { logger } from "@lib/logger.ts";
 
 const perplexityLimiter = createRateLimiter(PERPLEXITY_RATE_LIMIT);
 import type { OutputItem } from "@perplexity-ai/perplexity_ai/resources";
@@ -34,6 +35,7 @@ export async function searchSubtopic(
   client: Perplexity,
   node: SubtopicNodeWithQuery,
 ): Promise<EnrichedSubtopicNode> {
+  logger.debug("Searching Perplexity", { nodeId: node.nodeId, query: node.searchQuery });
   const response = await perplexityLimiter(() =>
     client.responses.create({
       preset: "pro-search",
@@ -107,11 +109,10 @@ export async function writeSubtopicNotes(
 ): Promise<void> {
   mkdirSync(outputDir, { recursive: true });
   await Promise.all(
-    nodes.map((node) =>
-      Bun.write(
-        `${outputDir}/${toNoteFilename(node)}`,
-        renderSubtopicMarkdown(eta, node),
-      ),
-    ),
+    nodes.map((node) => {
+      const filename = toNoteFilename(node);
+      logger.debug("Writing note", { file: `${outputDir}/${filename}` });
+      return Bun.write(`${outputDir}/${filename}`, renderSubtopicMarkdown(eta, node));
+    }),
   );
 }

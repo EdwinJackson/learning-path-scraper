@@ -11,7 +11,7 @@ import {
   writeSubtopicNotes,
   type EnrichedSubtopicNode,
 } from "@lib/perplexity-enricher.ts";
-import { exitCode } from "node:process";
+import { logger } from "@lib/logger.ts";
 
 const args = process.argv.slice(2);
 const noCache = args.includes("--no-cache");
@@ -46,7 +46,10 @@ const db = openDb();
 const cache = new PipelineCache(db);
 
 try {
+  logger.info("Starting pipeline", { roadmap: roadmapTitle, noCache });
+
   // Step 1: Fetch subtopics via API, seed cache
+  logger.info("Step 1: Fetching subtopics");
   const subtopics = await fetchAllSubtopics(roadmapUrl, roadmapUrl);
   cache.upsertTopic(roadmapTitle, roadmapUrl);
   cache.upsertSubtopics(roadmapTitle, subtopics);
@@ -54,12 +57,17 @@ try {
     const { resources, paidResources } = extractResources(node);
     cache.upsertRoadmapResources(node.nodeId, resources, paidResources);
   }
+  logger.info("Subtopics fetched", { count: subtopics.length });
 
   // Step 3: Generate search queries via LLM (parallel, cache-aware)
+  logger.info("Step 3: Generating search queries");
   const subtopicsWithQueries = await Promise.all(
     subtopics.map(async (node) => {
       const cached = noCache ? null : cache.getSearchQuery(node.nodeId);
-      if (cached !== null) return { ...node, searchQuery: cached };
+      if (cached !== null) {
+        logger.debug("Search query cache hit", { nodeId: node.nodeId });
+        return { ...node, searchQuery: cached };
+      }
       const searchQuery = await generateSearchQuery(anthropic, node);
       cache.setSearchQuery(node.nodeId, searchQuery);
       return { ...node, searchQuery };
@@ -69,10 +77,12 @@ try {
   // process.exit(0); // test the LLM call to make the query before continuing.
 
   // Step 4: Enrich with Perplexity (sequential, cache-aware)
+  logger.info("Step 4: Enriching with Perplexity");
   const enriched: EnrichedSubtopicNode[] = [];
   for (const node of subtopicsWithQueries) {
     const cached = noCache ? null : cache.getEnrichedResult(node.nodeId);
     if (cached !== null) {
+      logger.debug("Enrichment cache hit", { nodeId: node.nodeId });
       enriched.push({ ...node, ...cached });
       continue;
     }
@@ -86,12 +96,13 @@ try {
   }
 
   // Step 5: Write markdown notes
+  logger.info("Step 5: Writing markdown notes");
   const outputDir = `./outputs/${roadmapTitle}`;
   await writeSubtopicNotes(eta, enriched, outputDir);
 
-  console.log(`✓ Wrote ${enriched.length} notes to ${outputDir}`);
+  logger.info(`Wrote ${enriched.length} notes to ${outputDir}`);
 } catch (error) {
-  console.error(error);
+  logger.error("Pipeline failed", { error: String(error) });
 } finally {
   cache.close();
 }

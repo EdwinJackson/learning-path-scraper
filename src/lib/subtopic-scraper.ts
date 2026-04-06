@@ -3,6 +3,7 @@ import type {
   RoadmapPaidResource,
   RoadmapApiResponse,
 } from "@types/index.ts";
+import { logger } from "@lib/logger.ts";
 
 export interface SubtopicNode {
   nodeId: string;
@@ -45,6 +46,7 @@ export function buildSubtopicUrl(baseUrl: string, node: SubtopicNode): URL {
 }
 
 export async function fetchSubtopicData<T>(url: URL): Promise<T> {
+  logger.debug("Fetching subtopic data", { url: url.toString() });
   const response = await fetch(url);
   if (!response.ok) {
     throw new Error(
@@ -74,6 +76,7 @@ export async function fetchRoadmapNodes(
   const nodes = data.nodes
     .filter((n) => n.type === "subtopic")
     .map((n) => ({ nodeId: n.id, title: n.data.label }));
+  logger.info("Roadmap nodes fetched", { topicId: data._id, count: nodes.length });
   return { topicId: data._id, nodes };
 }
 
