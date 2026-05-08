@@ -11,8 +11,8 @@ const fmt = (d) => {
 };
 
 const today = new Date().toISOString().split("T")[0];
-const [first, ...rest] = it.results;
-const plural = it.results.length !== 1 ? "s" : "";
+const [first, ...rest] = it.searchOutput.results;
+const plural = it.searchOutput.results.length !== 1 ? "s" : "";
 -%>
 ---
 id: <%= it.nodeId %>
@@ -21,13 +21,13 @@ tags:
   - concept
   - knowledge-base
 created: <%= today %>
-source-count: <%= it.results.length %>
+source-count: <%= it.searchOutput.results.length %>
 ---
 
 # <%= it.title %>
 
 > [!abstract] About this note
-> Conceptual framework synthesised from **<%= it.results.length %> source<%= plural %>**.
+> Conceptual framework synthesised from **<%= it.searchOutput.results.length %> source<%= plural %>**.
 > Expand each section to deepen the framework.
 
 ---
@@ -115,8 +115,8 @@ SORT file.mtime DESC
 
 ## References
 
-<% for (let i = 0; i < it.results.length; i++) { -%>
-<% const r = it.results[i]; -%>
+<% for (let i = 0; i < it.searchOutput.results.length; i++) { -%>
+<% const r = it.searchOutput.results[i]; -%>
 <% const pd = fmt(r.date); const lu = fmt(r.last_updated); -%>
 <%= i + 1 %>. [<%= r.title %>](<%= r.url %>)<% if (lu) { %> *(updated <%= lu %>)*<% } else if (pd) { %> *(<%= pd %>)*<% } %>
 <% } %>

@@ -3,6 +3,7 @@ import type Perplexity from "@perplexity-ai/perplexity_ai";
 import { createRateLimiter } from "@lib/rate-limiter.ts";
 import { PERPLEXITY_RATE_LIMIT } from "@constants.ts";
 import { logger } from "@lib/logger.ts";
+import { PipelineCache } from "@lib/pipeline-cache.ts";
 
 const perplexityLimiter = createRateLimiter(PERPLEXITY_RATE_LIMIT);
 import type { OutputItem } from "@perplexity-ai/perplexity_ai/resources";
@@ -31,11 +32,16 @@ export interface EnrichedSubtopicNode extends SubtopicNodeWithQuery {
   synthesizedText: string;
 }
 
+const cache = new PipelineCache();
+
 export async function searchSubtopic(
   client: Perplexity,
   node: SubtopicNodeWithQuery,
 ): Promise<EnrichedSubtopicNode> {
-  logger.debug("Searching Perplexity", { nodeId: node.nodeId, query: node.searchQuery });
+  logger.debug("Searching Perplexity", {
+    nodeId: node.nodeId,
+    query: node.searchQuery,
+  });
   const response = await perplexityLimiter(() =>
     client.responses.create({
       preset: "pro-search",
@@ -95,6 +101,8 @@ export function renderSubtopicMarkdown(
   eta: Eta,
   node: EnrichedSubtopicNode,
 ): string {
+  logger.debug("Rendering subtopic markdown", node);
+
   return eta.render("concept", node);
 }
 
@@ -111,8 +119,12 @@ export async function writeSubtopicNotes(
   await Promise.all(
     nodes.map((node) => {
       const filename = toNoteFilename(node);
-      logger.debug("Writing note", { file: `${outputDir}/${filename}` });
-      return Bun.write(`${outputDir}/${filename}`, renderSubtopicMarkdown(eta, node));
+      logger.debug("---NODE---", { keys: Object.keys(node) });
+      logger.info("Writing note", { file: `${outputDir}/${filename}` });
+      return Bun.write(
+        `${outputDir}/${filename}`,
+        renderSubtopicMarkdown(eta, node),
+      );
     }),
   );
 }
